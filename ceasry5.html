@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ceasery</title>
+    <style>
+        /* RESET & BASICS */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5ff3d; /* Muted Green */
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            background-color: #ffffff;
+            border: 5px solid #000000;
+            box-shadow: 15px 15px 0px #000000;
+            width: 90%;
+            max-width: 1000px;
+            padding: 30px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* HEADER */
+        .header {
+            border: 4px solid #000000;
+            padding: 15px;
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            box-shadow: 6px 6px 0px #000000; 
+            margin-bottom: 5px;
+        }
+
+        /* CONTENT GRID */
+        .content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            /* This forces the rows to be only as tall as the naturally tallest distinct item (the inputs) */
+            align-items: start; 
+        }
+
+        /* LEFT COLUMN (Inputs) */
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0; /* Spacing handled by middle-row */
+        }
+
+        .text-box {
+            display: flex;
+            flex-direction: column;
+            border: 3px solid #000000;
+            background-color: #f0f0f0;
+            height: 160px; /* Fixed height for consistency */
+            position: relative;
+        }
+
+        .text-box textarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1.2rem;
+            resize: none;
+            outline: none;
+        }
+
+        .text-box textarea::placeholder {
+            color: #777;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* MIDDLE ICON (The Swap Button) */
+        .middle-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60px; /* Distinct gap between boxes */
+            position: relative;
+            z-index: 10;
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            background: #fff;
+            border: 3px solid #000000;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0px #000000;
+        }
+
+        /* HOVER EFFECT: Swap (Move only, no color change) */
+        .swap-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #000000;
+        }
+
+        .swap-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px #000000;
+        }
+
+        /* BUTTON ROW */
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .btn-box {
+            border: 3px solid #000000;
+            box-shadow: 6px 6px 0px #000000;
+            background: #fff;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-box:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0px #000000;
+        }
+
+        .btn-box:active {
+            transform: translate(4px, 4px);
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        .shift-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 15px;
+        }
+
+        .shift-op {
+            font-size: 1.5rem;
+            padding: 0 10px;
+            cursor: pointer;
+        }
+        
+        .shift-op:hover {
+            transform: scale(1.2); 
+        }
+
+        /* RIGHT COLUMN (Chart) */
+        .right-col {
+            border: 3px solid #000000;
+            background: #fff;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            
+            /* CRITICAL FIX FOR HEIGHT */
+            height: 100%; /* Match the container's height */
+            /* We calculate the left column's approximate height to force a match if grid fails */
+            height: 465px; 
+            overflow: hidden; /* Ensures the box doesn't expand */
+        }
+
+        .chart-header {
+            font-weight: 900;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .chart-list {
+            overflow-y: auto;
+            flex: 1;
+            padding-right: 10px;
+        }
+
+        /* Custom Scrollbar */
+        .chart-list::-webkit-scrollbar {
+            width: 12px;
+        }
+        .chart-list::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-left: 2px solid #000;
+        }
+        .chart-list::-webkit-scrollbar-thumb {
+            background: #000;
+            border: 2px solid #fff;
+        }
+
+        .chart-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #000;
+            padding: 10px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        
+        /* FOOTER SIGNATURE */
+        .signature {
+            position: absolute;
+            bottom: -50px;
+            right: 0;
+            font-weight: 900;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            color: #000;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .right-col {
+                height: 300px; /* Fallback for mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="index.html" style="text-decoration: none; color: black; display: block;">
+    <div class="header" style="cursor: pointer;" title="Click to switch to Morsed">
+        CEASERY
+    </div>
+</a>
+
+        <div class="content">
+            <div class="left-col">
+                
+                <div class="text-box">
+                    <textarea id="input" placeholder="TYPE TEXT HERE..."></textarea>
+                </div>
+                
+                <div class="middle-row">
+                    <div class="swap-btn" onclick="toggleMode()" title="Toggle Encode/Decode">
+                        ⇅
+                    </div>
+                </div>
+
+                <div class="text-box">
+                    <textarea id="output" readonly placeholder="OUTPUT WILL APPEAR HERE..."></textarea>
+                </div>
+
+                <div class="button-row">
+                    <div class="btn-box" onclick="copyText()">
+                        COPY
+                    </div>
+                    <div class="btn-box">
+                        <div class="shift-wrapper">
+                            <span class="shift-op" onclick="changeShift(-1)">-</span>
+                            <span id="shift-display">SHIFT: 3</span>
+                            <span class="shift-op" onclick="changeShift(1)">+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="chart-header">CHART</div>
+                <div class="chart-list" id="chart-list">
+                    </div>
+                    
+            </div>
+        </div>
+
+        <div class="signature">SID</div>
+    </div>
+
+    <script>
+        const inputEl = document.getElementById('input');
+        const outputEl = document.getElementById('output');
+        const shiftDisplay = document.getElementById('shift-display');
+        const chartList = document.getElementById('chart-list');
+
+        let shift = 3;
+        let isDecoding = false;
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        // Initialize
+        renderChart();
+        inputEl.addEventListener('input', runCipher);
+
+        function runCipher() {
+            const text = inputEl.value;
+            let result = '';
+            // Determine effective shift
+            let effectiveShift = isDecoding ? (26 - (shift % 26)) : shift;
+
+            for (let char of text) {
+                result += shiftChar(char, effectiveShift);
+            }
+            outputEl.value = result;
+        }
+
+        function shiftChar(char, amount) {
+            const code = char.charCodeAt(0);
+            if (code >= 65 && code <= 90) { // Upper
+                return String.fromCharCode(((code - 65 + amount) % 26 + 26) % 26 + 65);
+            }
+            if (code >= 97 && code <= 122) { // Lower
+                return String.fromCharCode(((code - 97 + amount) % 26 + 26) % 26 + 97);
+            }
+            return char;
+        }
+
+        function changeShift(delta) {
+            shift = shift + delta;
+            if (shift < 0) shift = 25;
+            if (shift > 25) shift = 0;
+            updateUI();
+        }
+
+        function toggleMode() {
+            isDecoding = !isDecoding;
+            const currentIn = inputEl.value;
+            const currentOut = outputEl.value;
+            if(currentOut.length > 0) inputEl.value = currentOut;
+            updateUI();
+        }
+
+        function updateUI() {
+            shiftDisplay.innerText = `SHIFT: ${shift} ${isDecoding ? '(DEC)' : '(ENC)'}`;
+            runCipher();
+            renderChart();
+        }
+
+        function renderChart() {
+            chartList.innerHTML = '';
+            let effectiveShift = isDecoding ? (26 - (shift % 26)) : shift;
+
+            for (let i = 0; i < alphabet.length; i++) {
+                const plain = alphabet[i];
+                const cipher = shiftChar(plain, effectiveShift);
+                
+                const row = document.createElement('div');
+                row.className = 'chart-item';
+                row.innerHTML = `<span>${plain}</span> <span>&rarr;</span> <span>${cipher}</span>`;
+                chartList.appendChild(row);
+            }
+        }
+
+        function copyText() {
+            outputEl.select();
+            document.execCommand('copy');
+        }
+    </script>
+</body>
+</html>
